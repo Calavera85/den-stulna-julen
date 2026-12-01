@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Nisse-kontroll">
+<title>Nisse-kontroll</title>
+<link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  *{box-sizing:border-box;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;height:100%;overflow:hidden;background:#0e0a30;color:#fff;font-family:'Pixelify Sans',monospace;touch-action:none;overscroll-behavior:none}
+  body{padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+  .screen{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:20px;text-align:center}
+  .screen.on{display:flex}
+  h1{margin:0;font-size:28px}
+  p{margin:0;color:#c8d4ff;font-size:17px;line-height:1.4}
+  .pick{display:flex;gap:16px;flex-wrap:wrap;justify-content:center}
+  .pick button{font:700 24px 'Pixelify Sans',monospace;color:#fff;border:4px solid #fff;border-radius:10px;padding:18px 26px;min-width:170px;box-shadow:0 6px 0 #20142c}
+  .pick button.ax{background:#2f9e44}
+  .pick button.gu{background:#d8303c}
+  #pad{display:none;position:fixed;inset:0}
+  #pad.on{display:block}
+  #top{position:absolute;top:calc(10px + env(safe-area-inset-top));left:0;right:0;display:flex;justify-content:center;align-items:center;gap:12px;font-size:16px;color:#c8d4ff}
+  #who{font-weight:700;color:#fff;padding:4px 12px;border-radius:6px}
+  .dot{width:10px;height:10px;border-radius:50%;background:#f8d040;display:inline-block}
+  .dot.ok{background:#38e070}
+  .small{font:700 20px 'Pixelify Sans',monospace;color:#fff;background:#2a3aa0;border:3px solid #fff;border-radius:8px;width:56px;height:44px}
+  .btn{position:absolute;display:flex;align-items:center;justify-content:center;color:#fff;font:700 22px 'Pixelify Sans',monospace;border:4px solid #fff;background:#2a3aa0;box-shadow:0 6px 0 #101858}
+  .btn.down{transform:translateY(4px);box-shadow:0 2px 0 #101858;filter:brightness(1.35)}
+  #left{left:calc(18px + env(safe-area-inset-left));bottom:calc(60px + env(safe-area-inset-bottom));width:110px;height:120px;border-radius:16px 0 0 16px}
+  #right{left:calc(138px + env(safe-area-inset-left));bottom:calc(60px + env(safe-area-inset-bottom));width:110px;height:120px;border-radius:0 16px 16px 0}
+  #up{left:calc(73px + env(safe-area-inset-left));bottom:calc(196px + env(safe-area-inset-bottom));width:120px;height:64px;border-radius:12px;font-size:18px}
+  #downb{left:calc(73px + env(safe-area-inset-left));bottom:calc(0px + env(safe-area-inset-bottom));width:120px;height:50px;border-radius:12px;font-size:18px}
+  /* knapparna byter utseende när nissarna lär sig nya förmågor (spelet skickar läget) */
+  .btn{flex-direction:column;gap:2px;line-height:1}
+  .btn .row{display:flex;align-items:center;gap:6px}
+  .btn svg{width:22px;height:22px;image-rendering:pixelated;flex:none}
+  .btn.off{visibility:hidden}
+  .btn.dim{opacity:.35}
+  .btn.lift{background:#7a4a28;box-shadow:0 6px 0 #3a2210;font-size:17px}
+  .btn.lift.down{box-shadow:0 2px 0 #3a2210}
+  .btn.frost{background:linear-gradient(#7cc8f0,#3c78e8);border-color:#e8f8ff;box-shadow:0 6px 0 #1c2458,0 0 0 3px #a0d8ff inset}
+  .btn.frost.down{box-shadow:0 2px 0 #1c2458,0 0 0 3px #a0d8ff inset}
+  .btn.fire{background:linear-gradient(#f8d040,#f04818);border-color:#fff4d0;box-shadow:0 6px 0 #6e1420}
+  .btn.fire.down{box-shadow:0 2px 0 #6e1420}
+  .btn.fire svg{animation:flicker .35s steps(2) infinite}
+  @keyframes flicker{50%{transform:scaleY(.85) translateY(2px)}}
+  .btn.flash{filter:brightness(1.8)}
+  .crystals{display:flex;gap:4px}
+  .crystals i{width:8px;height:8px;background:#ffffff;transform:rotate(45deg);box-shadow:0 0 4px #e8f8ff}
+  .crystals i.used{background:#1c2458;box-shadow:none;opacity:.6}
+  .btn.glow{animation:glow 0.9s ease-in-out infinite}
+  @keyframes glow{50%{box-shadow:0 0 0 6px #f8d040,0 0 28px 10px #fff0a0}}
+  #jump.small{font-size:20px}
+  #power{position:absolute;left:50%;top:calc(58px + env(safe-area-inset-top));transform:translateX(-50%);display:none;padding:10px 22px;border:4px solid #fff;border-radius:10px;background:linear-gradient(#2a3aa0,#101858);font-size:22px;font-weight:700;color:#f8d040;text-shadow:2px 2px 0 #20142c;white-space:nowrap;animation:pop .8s ease-in-out infinite}
+  #power.on{display:block}
+  @keyframes pop{50%{transform:translateX(-50%) scale(1.06)}}
+  #jump{right:calc(30px + env(safe-area-inset-right));bottom:calc(70px + env(safe-area-inset-bottom));width:150px;height:150px;border-radius:50%;background:#d8303c;box-shadow:0 8px 0 #6e1420;font-size:26px}
+  #jump.down{box-shadow:0 2px 0 #6e1420}
+  /* IS/ELD sitter som B-knappen på en NES-kontroll: till vänster om HOPPA (A) */
+  #magic{right:calc(204px + env(safe-area-inset-right));bottom:calc(85px + env(safe-area-inset-bottom));width:120px;height:120px;border-radius:50%;font-size:18px}
+  #xbtn{right:calc(16px + env(safe-area-inset-right));top:calc(10px + env(safe-area-inset-top));width:52px;height:44px;border-radius:10px;background:#5a6070;box-shadow:0 4px 0 #2a2e3a;font-size:24px;border-width:3px}
+  #xbtn.down{box-shadow:0 2px 0 #2a2e3a}
+  #rotate{display:none}
+  @media (orientation: portrait){
+    #pad.on ~ #rotate{display:flex}
+  }
+</style>
+</head>
+<body>
+<div id="start" class="screen on">
+  <h1>Nisse-kontroll</h1>
+  <p>Vem vill du spela?</p>
+  <div class="pick">
+    <button type="button" class="ax" data-slot="0">Axling</button>
+    <button type="button" class="gu" data-slot="1">Gustling</button>
+  </div>
+  <p>Vrid telefonen på sidan när du har valt.</p>
+</div>
+
+<div id="pad">
+  <div id="top"><span class="dot" id="dot"></span><span id="who">Axling</span><span id="msg">Ansluter…</span><button type="button" class="small" id="change">Byt</button></div>
+  <div class="btn" id="left" data-k="left">◀</div>
+  <div class="btn" id="right" data-k="right">▶</div>
+  <div class="btn" id="up" data-k="up">▲</div>
+  <div class="btn" id="downb" data-k="down">▼</div>
+  <div id="power"></div>
+  <div class="btn" id="xbtn" data-k="x">X</div>
+  <div class="btn off" id="magic" data-k="up"></div>
+  <div class="btn" id="jump" data-k="jump">HOPPA</div>
+</div>
+
+<div id="rotate" class="screen on" style="background:#0e0a30">
+  <h1>Vrid telefonen</h1>
+  <p>Håll telefonen på bredden för att spela.</p>
+</div>
+
+<script>
+(() => {
+  const NAMES = ['Axling', 'Gustling'], COLORS = ['#2f9e44', '#d8303c'];
+  let slot = 0, ws = null, state = {}, lastSent = '', retry = null;
+  const $ = id => document.getElementById(id);
+
+  let useHttp = false, inFlight = false, pending = null, openTimer = null;
+  // ---- knapparnas utseende efter spelets läge ----
+  // små pixelbilder, ritade som rutor i en svg
+  function pix(rows, pal){
+    const h = rows.length, w = rows[0].length;
+    let r = '';
+    rows.forEach((row, y) => [...row].forEach((c, x) => { if (pal[c]) r += `<rect x="${x}" y="${y}" width="1" height="1" fill="${pal[c]}"/>`; }));
+    return `<svg viewBox="0 0 ${w} ${h}" shape-rendering="crispEdges">${r}</svg>`;
+  }
+  const ICON = {
+    frost: pix(['#..#..#', '.#.#.#.', '..###..', '###W###', '..###..', '.#.#.#.', '#..#..#'], { '#': '#ffffff', W: '#a0d8ff' }),
+    fire: pix(['...#...', '..##...', '..###..', '.##Y#..', '.#YYY#.', '##YWY##', '#YYWYY#', '.#####.'], { '#': '#f04818', Y: '#f8d040', W: '#fff4d0' }),
+    lift: pix(['...#...', '..###..', '.#####.', '...#...', '.#.#.#.', '.#...#.', '.#####.'], { '#': '#fff0dc' }),
+  };
+  const GLOW_KEY = 'nisse-pad-glow';
+  let glow = {}; try { glow = JSON.parse(localStorage.getItem(GLOW_KEY) || '{}'); } catch (e) {}
+  const saveGlow = () => { try { localStorage.setItem(GLOW_KEY, JSON.stringify(glow)); } catch (e) {} };
+  let hud = null, lastShots = 0, lastHudText = '';
+  const GLOW_ID = { down: 'downb', up: 'magic' };   // knappen som lyser för en ny kraft
+  function setBtn(id, cls, html){
+    const b = $(id);
+    b.className = 'btn' + (cls ? ' ' + cls : '') + (b.classList.contains('down') ? ' down' : '') + (glow[b.dataset.k] && GLOW_ID[b.dataset.k] === id ? ' glow' : '');
+    if (b.dataset.html !== html){ b.innerHTML = html; b.dataset.html = html; }
+  }
+  function render(){
+    const h = hud, me = h && h.p && h.p[slot];
+    if (!h || !me){   // inget besked från spelet än: vanliga knappar
+      setBtn('up', '', '▲'); setBtn('downb', '', '▼'); setBtn('magic', 'off', ''); setBtn('jump', '', 'HOPPA'); $('power').classList.remove('on'); return;
+    }
+    // Tomten ger en ny kraft: visa det på mobilen och låt knappen lysa tills man har tryckt på den
+    if (h.power){
+      $('power').textContent = 'Ny kraft: ' + h.power + '!';
+      $('power').classList.add('on');
+      const k = h.power === 'Nissekastet' ? 'down' : 'up';
+      if (!glow[k]){ glow[k] = true; saveGlow(); }
+    } else $('power').classList.remove('on');
+    // IS (Axling) eller ELD (Gustling) på B-knappen
+    const magicBtn = left => {
+      if (slot === 0){
+        let c = ''; for (let i = 0; i < 5; i++) c += `<i class="${i < left ? '' : 'used'}"></i>`;
+        setBtn('magic', 'frost', `<span class="row">${ICON.frost}IS</span><span class="crystals">${c}</span>`);
+      } else setBtn('magic', 'fire', `<span class="row">${ICON.fire}ELD</span>`);
+    };
+    if (h.mode === 'play'){
+      setBtn('up', 'off', '▲');
+      if (me.magic) magicBtn(me.frost == null ? 5 : me.frost); else setBtn('magic', 'off', '');
+      if (me.lift) setBtn('downb', 'lift', `<span class="row">${ICON.lift}${me.carrying ? 'SÄTT NER' : 'LYFT'}</span>`);
+      else setBtn('downb', 'off', '▼');
+      setBtn('jump', me.carried ? 'small' : '', me.carrying ? 'KASTA' : me.carried ? 'HOPPA<br>NER' : 'HOPPA');
+      if (slot === 1 && me.shots !== lastShots){ lastShots = me.shots; const b = $('magic'); b.classList.add('flash'); setTimeout(() => b.classList.remove('flash'), 180); }
+    } else if (h.mode === 'cut'){
+      setBtn('up', 'dim', '▲'); setBtn('downb', 'dim', '▼'); setBtn('jump', '', 'NÄSTA');
+      // medan Tomten ger magin visas den nya B-knappen och lyser
+      if (glow.up) magicBtn(5); else setBtn('magic', 'off', '');
+    } else {
+      setBtn('up', '', '▲'); setBtn('downb', '', '▼'); setBtn('magic', 'off', ''); setBtn('jump', '', 'HOPPA');
+    }
+  }
+  function onHud(text){
+    if (!text || text === lastHudText) return;
+    let m; try { m = JSON.parse(text); } catch (e) { return; }
+    if (m.t !== 'hud') return;
+    lastHudText = text; hud = m; render();
+  }
+
+  function status(ok, text){ $('dot').classList.toggle('ok', ok); $('msg').textContent = text; }
+  function connect(){
+    clearTimeout(retry); clearTimeout(openTimer);
+    if (useHttp) return;
+    try {
+      ws = new WebSocket(`ws://${location.host}/ws?role=pad`);
+    } catch (e) { startHttp(); return; }
+    ws.onopen = () => { clearTimeout(openTimer); status(true, 'Ansluten'); send(true); };
+    ws.onmessage = ev => onHud(ev.data);
+    ws.onclose = () => { if (useHttp) return; status(false, 'Tappade kontakten…'); schedule(); };
+    ws.onerror = () => {};
+    // Om WebSocket inte öppnas inom 2,5 sekunder: byt till vanliga HTTP-anrop
+    openTimer = setTimeout(() => { if (!ws || ws.readyState !== 1) startHttp(); }, 2500);
+  }
+  function startHttp(){
+    useHttp = true;
+    try { if (ws) { ws.onclose = null; ws.close(); } } catch (e) {}
+    ws = null;
+    status(false, 'Ansluter (reservläge)…');
+    send(true);
+  }
+  function schedule(){ retry = setTimeout(connect, 1000); }
+  function post(msg){
+    if (inFlight){ pending = msg; return; }
+    inFlight = true;
+    fetch('/input', { method: 'POST', body: msg, cache: 'no-store' })
+      .then(r => { status(r.ok, r.ok ? 'Ansluten' : 'Fel från datorn'); return r.ok ? r.text() : ''; })
+      .then(t => onHud(t))
+      .catch(() => status(false, 'Hittar inte datorn…'))
+      .finally(() => { inFlight = false; if (pending){ const m = pending; pending = null; post(m); } });
+  }
+  function send(force){
+    const msg = JSON.stringify({ t: 'pad', slot, s: state });
+    if (!force && msg === lastSent) return;
+    lastSent = msg;
+    if (ws && ws.readyState === 1) ws.send(msg);
+    else if (useHttp) post(msg);
+  }
+  setInterval(() => send(true), 400);   // livstecken
+
+  document.querySelectorAll('.pick button').forEach(b => b.addEventListener('click', () => {
+    slot = +b.dataset.slot;
+    $('who').textContent = NAMES[slot]; $('who').style.background = COLORS[slot];
+    $('start').classList.remove('on'); $('pad').classList.add('on');
+    if (!ws && !useHttp) connect(); else send(true);
+  }));
+  $('change').addEventListener('click', () => {
+    state = {}; send(true);
+    $('pad').classList.remove('on'); $('start').classList.add('on');
+  });
+
+  // Flera fingrar samtidigt: räkna om vilka knappar som är nedtryckta vid varje beröring
+  const buttons = Array.from(document.querySelectorAll('.btn'));
+  function update(touches){
+    const now = {};
+    for (const t of touches){
+      const el = document.elementFromPoint(t.clientX, t.clientY);
+      const b = el && el.closest('.btn');
+      if (b) now[b.dataset.k] = true;
+    }
+    buttons.forEach(b => b.classList.toggle('down', !!now[b.dataset.k]));
+    // en lysande ny knapp slutar lysa när man har tryckt på den (bara under spel, inte i menyer)
+    for (const k in glow) if (glow[k] && now[k] && hud && hud.mode === 'play'){ glow[k] = false; saveGlow(); $(GLOW_ID[k]).classList.remove('glow'); }
+    state = now; send();
+  }
+  ['touchstart', 'touchmove', 'touchend', 'touchcancel'].forEach(ev =>
+    document.addEventListener(ev, e => {
+      if (!$('pad').classList.contains('on')) return;
+      if (e.target.closest && e.target.closest('#change')) return;
+      e.preventDefault();
+      update(Array.from(e.touches));
+    }, { passive: false }));
+  // mus (för test på datorn)
+  let mouseDown = false;
+  document.addEventListener('mousedown', e => { if (!$('pad').classList.contains('on') || e.target.closest('#change')) return; mouseDown = true; update([e]); });
+  document.addEventListener('mousemove', e => { if (mouseDown) update([e]); });
+  document.addEventListener('mouseup', () => { if (mouseDown){ mouseDown = false; update([]); } });
+  document.addEventListener('gesturestart', e => e.preventDefault());
+})();
+</script>
+</body>
+</html>

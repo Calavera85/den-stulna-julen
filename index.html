@@ -744,7 +744,7 @@ function renderMobileInfo(){
   const body = document.getElementById('mobbody');
   if (!body) return;
   if (!padURL){
-    body.innerHTML = '<p>Mobilkontrollen fungerar när spelet startas från Macen.</p><p>Dubbelklicka på <b>Starta spelet.command</b> i Julspelet-mappen. Då öppnas spelet i webbläsaren och en QR-kod visas här.</p>';
+    body.innerHTML = '<p>Mobilkontrollen fungerar när spelet startas från datorn.</p><p>Dubbelklicka på <b>Starta spelet.command</b> i spelmappen. Då öppnas spelet i webbläsaren och en QR-kod visas här.</p>';
     return;
   }
   const draw = () => {
