@@ -731,7 +731,7 @@ function updateMobileOverlay(){
     mobLastKey = key; mobDismissed = false;
     updateMobClose();
     const st = document.getElementById('mobstatus');
-    if (st) st.innerHTML = ['Axling', 'Gustling'].map((n, i) =>
+    if (st) st.innerHTML = ELF_NAMES.map((n, i) =>
       `<span class="pill ${con[i] ? 'ok' : ''} p${i}">${n}: ${con[i] ? 'ansluten' : 'väntar…'}</span>`).join('');
     if (enough && !mobManual) setMobOpen(false);
   }
@@ -751,7 +751,7 @@ function renderMobileInfo(){
     try {
       const q = qrcode(0, 'M'); q.addData(padURL); q.make();
       body.innerHTML = '<div class="qr">' + q.createSvgTag({ cellSize: 6, margin: 3, scalable: true }) + '</div>' +
-        '<p>Skanna med mobilkameran, eller öppna:</p><p class="url"></p><p>En mobil väljer Axling och den andra Gustling. Vrid telefonerna på bredden. Mobilerna måste vara på samma wifi som datorn.</p>';
+        withNames('<p>Skanna med mobilkameran, eller öppna:</p><p class="url"></p><p>En mobil väljer Axling och den andra Gustling. Vrid telefonerna på bredden. Mobilerna måste vara på samma wifi som datorn.</p>');
       body.querySelector('.url').textContent = padURL;
     } catch (e) {
       body.innerHTML = '<p>Öppna den här adressen i mobilen:</p><p class="url"></p><p>Mobilen måste vara på samma wifi som datorn.</p>';
@@ -1762,6 +1762,35 @@ const FX = {
 };
 // Nissarna: Axling (spelare 1, äldre, längre) och Gustling (spelare 2, yngre)
 const ELF_NAMES = ['Axling', 'Gustling'];
+// Namn.txt (läses när spelet startar, också av pad.html) kan döpa om nissarna och välja julhälsningen efter slutet
+// (Petter 2026-12-01, så att kompisarna kan döpa nissarna själva). Rader: "Nisse 1: <namn>", "Nisse 2: <namn>",
+// "Julhälsning: personlig" (Pappas hälsning till Axel och August plus eftertexterna) eller "Julhälsning: God Jul"
+// (bara God Jul, standard när filen saknas, som i den publika kopian).
+let PERSONAL_GREETING = false;
+const NAME_MAX = 14;
+function parseSettings(txt){
+  for (const raw of txt.split(/\r?\n/)){
+    const l = raw.trim(), i = l.indexOf(':');
+    if (!l || l.startsWith('//') || i < 0) continue;
+    const key = l.slice(0, i).trim().toLowerCase(), val = l.slice(i + 1).trim();
+    const m = key.match(/^nisse\s*([12])$/);
+    if (m && val.replace(/[<>&"]/g, '')) ELF_NAMES[m[1] - 1] = val.replace(/[<>&"]/g, '').slice(0, NAME_MAX);   // namnen hamnar också i HTML
+    else if (key === 'julhälsning') PERSONAL_GREETING = /^personlig/i.test(val);
+  }
+}
+fetch('Namn.txt', { cache: 'no-store' }).then(r => r.ok ? r.text() : null).then(t => {
+  if (!t) return;
+  parseSettings(t);
+  mobLastKey = ''; if (padURL) renderMobileInfo();   // QR-rutan kan redan visa de gamla namnen
+}).catch(() => {});
+// byter Axling/Gustling (även AXLING och genitiv Axlings) i en text mot nissarnas valda namn
+function withNames(s){
+  return s.replace(/\b(AXLING|GUSTLING|Axling|Gustling)(s?)\b/g, (m, n, gen) => {
+    let v = ELF_NAMES[/^a/i.test(n) ? 0 : 1];
+    if (gen && !/[sxz]$/i.test(v)) v += 's';
+    return n === n.toUpperCase() ? v.toUpperCase() : v;
+  });
+}
 const ELF_HEAD = [
 "........ooooo.......",
 "......ooDDCCCoo.....",
@@ -3138,7 +3167,7 @@ const SCENES = {
 let cut = null;
 let pKeyDown = false;   // { scene, day, pages, page, chars, onDone, t }
 function playCutscene(scene, pages, onDone, day){
-  cut = { scene, pages, page: 0, chars: 0, onDone, t: 0, day };
+  cut = { scene, pages: pages.map(withNames), page: 0, chars: 0, onDone, t: 0, day };
   state = 'cutscene'; stateTimer = 0;
 }
 function updateCutscene(dt){
@@ -4102,6 +4131,7 @@ function drawTitle(){
 // CREDITS_END_HOLD s, sedan blinkar "Tryck på HOPPA" som på titelskärmen och HOPPA tar en dit (Petter 2026-11-25).
 // Inget går att hoppa förbi och inget går vidare av sig självt.
 const GREETING_HOLD = 10, CREDITS_SPEED = 40, CREDITS_END_HOLD = 5;   // 40 px/s och stor text så att Axel hinner läsa
+const PLAIN_GREETING_HOLD = 4;   // bara God Jul (Namn.txt utan personlig hälsning): så länge innan Tryck på HOPPA visas
 // Eftertexterna står i Eftertexter.txt (Petter redigerar dem där; formatet förklaras överst i filen) och läses
 // när spelet startar. Utan servern (file://, onlinekopian) används CREDITS_FALLBACK, en kortare reserv.
 // Raderna blir [roll, namn], ['#', rubrik], ['', text] eller [] (mellanrum).
@@ -4158,10 +4188,11 @@ function creditsLayout(){
 }
 // hur långt allt har rullat (px): 0 under hälsningen, stannar när sista kortet når mitten
 function creditsScroll(){
+  if (!PERSONAL_GREETING) return 0;   // bara God Jul: inga eftertexter
   const L = creditsLayout(), max = CREDITS_TOP + L.last - H / 2;
   return Math.min(max, Math.max(0, stateTimer - GREETING_HOLD) * CREDITS_SPEED);
 }
-function creditsEnd(){ const L = creditsLayout(); return GREETING_HOLD + (CREDITS_TOP + L.last - H / 2) / CREDITS_SPEED + CREDITS_END_HOLD; }
+function creditsEnd(){ if (!PERSONAL_GREETING) return PLAIN_GREETING_HOLD; const L = creditsLayout(); return GREETING_HOLD + (CREDITS_TOP + L.last - H / 2) / CREDITS_SPEED + CREDITS_END_HOLD; }
 function drawCredits(sy){
   for (const r of creditsLayout().rows){
     const y = snap2(CREDITS_TOP + r.y - sy);
@@ -4183,12 +4214,23 @@ function greetingText(){
   outlinedText('önskar Pappa!', W / 2, 500, 76, '#f87878', '#4a0a14', 6, g);
   return (GREETING_TEXT = c);
 }
+// bara God Jul, utan namn (den publika kopian)
+let PLAIN_GREETING_TEXT = null;
+function plainGreetingText(){
+  if (PLAIN_GREETING_TEXT) return PLAIN_GREETING_TEXT;
+  const c = document.createElement('canvas'); c.width = W; c.height = H;
+  const g = c.getContext('2d');
+  const gr = g.createLinearGradient(0, 250, 0, 410);
+  gr.addColorStop(0, '#fff0a0'); gr.addColorStop(0.45, '#f8d040'); gr.addColorStop(0.55, '#c09020'); gr.addColorStop(1, '#f8d040');
+  outlinedText('God Jul!', W / 2, 330, 170, gr, '#8e1c2c', 10, g);
+  return (PLAIN_GREETING_TEXT = c);
+}
 function drawGreeting(){
   drawBackdrop();
   const sy = snap2(creditsScroll());   // hela 2 px-steg så att pixlarna inte blir suddiga
   ctx.fillStyle = `rgba(4,3,15,${(0.35 + Math.min(1, sy / 600) * 0.3).toFixed(2)})`; ctx.fillRect(0, 0, W, H);
   snow();
-  drawCredits(sy);
+  if (PERSONAL_GREETING) drawCredits(sy);
   // hälsningen glider uppåt när eftertexterna börjar rulla
   ctx.save(); ctx.translate(0, -sy);
   drawGreetingCard();
@@ -4209,7 +4251,8 @@ function drawGreetingCard(){
   ctx.translate(W / 2, H / 2); ctx.scale(sc, sc); ctx.translate(-W / 2, -H / 2);
   ctx.imageSmoothingEnabled = sc < 1;
   const G = SPR2.halsning;   // ChatGPT:s bokstäver (406×297 i 2 px), annars texten i kod
-  if (G) ctx.drawImage(G, snap2((W - G.width) / 2), 24); else ctx.drawImage(greetingText(), 0, 0);
+  if (!PERSONAL_GREETING) ctx.drawImage(plainGreetingText(), 0, 0);
+  else if (G) ctx.drawImage(G, snap2((W - G.width) / 2), 24); else ctx.drawImage(greetingText(), 0, 0);
   ctx.restore(); ctx.imageSmoothingEnabled = false;
   // glitter runt texten, ett i taget
   [[300, 120], [980, 132], [1090, 300], [190, 330], [260, 520], [1030, 520], [640, 60], [560, 600]].forEach(([x, y], i) => {
@@ -4589,7 +4632,7 @@ function drawCalendar(){
   text('Se filmerna', rb.x + 50, rb.y + rb.h / 2, 22, on ? '#3a2a00' : '#ffffff', 'left', 600, !on);
   if (on) drawCursorCorners(rb.x, rb.y, rb.w, rb.h);
   const src = input.source || [false, false];
-  const status = `Axling: ${src[0] ? 'mobil ansluten' : 'ingen mobil'}  ·  Gustling: ${src[1] ? 'mobil ansluten' : 'ingen mobil'}  ·  Knappen Mobil visar QR-koden`;
+  const status = `${ELF_NAMES[0]}: ${src[0] ? 'mobil ansluten' : 'ingen mobil'}  ·  ${ELF_NAMES[1]}: ${src[1] ? 'mobil ansluten' : 'ingen mobil'}  ·  Knappen Mobil visar QR-koden`;
   text(status, 790, 656, 18, '#c8d4ff', 'center', 500);
   if (testMode){ windowBox(52, 136, 136, 40, '#f8d040', '#b08010'); text(DEV ? 'TESTVERSION' : 'TESTLÄGE', 120, 156, DEV ? 14 : 16, '#3a2a00', 'center', 700, false); }
 }

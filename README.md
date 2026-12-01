@@ -49,6 +49,17 @@ Terminalen skriver också ut adresserna. Mobilerna går till `http://<datorns-ip
 - Är port 8080 upptagen väljer servern en annan och skriver det i terminalen; QR-koden följer med automatiskt.
 - Mobilen använder WebSocket och byter själv till vanliga HTTP-anrop om WebSocket inte går igenom.
 
+## Döpa nissarna
+
+Nissarna heter Axling (grön, spelare 1) och Gustling (röd, spelare 2) från början. Vill ni döpa dem efter era egna barn, öppna **`Namn.txt`** i spelmappen och ändra namnen:
+
+```
+Nisse 1: Ella
+Nisse 2: Noah
+```
+
+Spara och starta om spelet (eller ladda om spelfönstret och mobilsidan). De nya namnen syns sedan i alla filmer, i spelet, i QR-rutan och på mobilerna. Högst 14 tecken per namn. Det här gäller den nedladdade versionen; webbversionen använder alltid Axling och Gustling.
+
 ## Kontroller
 
 **Mobilen:** pilar vänster/höger, HOPPA, LYFT (från dag 7) och en rund magiknapp (från dag 13). X-knappen uppe i hörnet pausar.
@@ -69,7 +80,8 @@ Enter = välj, Esc eller X = paus, M = musik av/på, F = helskärm.
 - `index.html`: hela spelet (inga byggsteg).
 - `pad.html`: mobilkontrollen.
 - `server.py`: liten webbserver som skickar mobilernas knapptryck till spelet.
-- `Musik/`, `Cutscene art/`: musik och filmbilder. `Eftertexter.txt`: eftertexterna.
+- `Namn.txt`: nissarnas namn.
+- `Musik/`, `Cutscene art/`: musik och filmbilder.
 
 ## Tack
 

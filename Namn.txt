@@ -1,0 +1,12 @@
+// Här döper du nissarna. Spelet och mobilerna läser filen när de startar,
+// så ändra namnen, spara och ladda om spelfönstret (och mobilsidan).
+//
+//   Nisse 1: namnet på den gröna nissen (spelare 1)
+//   Nisse 2: namnet på den röda nissen (spelare 2)
+//
+// Högst 14 tecken. Namnen används i alla filmer, i spelet och på mobilerna.
+// Rader som börjar med // syns inte.
+
+Nisse 1: Axling
+Nisse 2: Gustling
+Julhälsning: God Jul
