@@ -305,7 +305,7 @@ const LEVELS = [
       put(g, 3, 15, '1'); put(g, 5, 15, '2');
     }},
   { name: 'Nissestegen',
-    story: 'Trollet har gömt nästa paket under en hög hylla.\nHur kommer man upp dit?',
+    story: 'Trollet har gömt nästa paket på en hög avsats.\nHur kommer man upp dit?',
     build(g){
       rect(g, 16, 12, 15, 1, '#');
       put(g, 20, 11, 'a');
@@ -328,8 +328,8 @@ const LEVELS = [
       put(g, 29, 15, '*');
       put(g, 2, 15, '1'); put(g, 4, 15, '2');
     }},
-  { name: 'Den höga hyllan',
-    story: 'Grumle har ställt nästa paket på den allra högsta hyllan, bakom en grind.\nDit upp når väl ingen liten nisse?',
+  { name: 'Den höga avsatsen',
+    story: 'Grumle har ställt nästa paket på den allra högsta platsen, bakom en grind.\nDit upp når väl ingen liten nisse?',
     build(g){
       rect(g, 16, 1, 1, 12, '#');
       rect(g, 16, 13, 1, 3, 'A');
@@ -388,7 +388,7 @@ const LEVELS = [
       put(g, 3, 15, '1'); put(g, 5, 15, '2');
     }},
   { name: 'Isstigen',
-    story: 'En hel äng av vassa istappar!\nNågon har glömt en låda högt uppe på en hylla.',
+    story: 'En hel äng av vassa istappar!\nNågon har glömt en låda högt uppe på en avsats.',
     build(g){
       rect(g, 10, 15, 7, 1, '^');
       rect(g, 14, 13, 9, 1, '#');
@@ -496,7 +496,7 @@ const LEVELS = [
       put(g, 2, 15, '1'); put(g, 4, 15, '2');
     }},
   { name: 'Grumles isslott',
-    story: 'Här bor Grumle själv, i ett slott av is.\nMagiveckans sista paket finns längst in!',
+    story: 'Här bor Grumle själv, i ett slott av is.\nPaketet finns längst in!',
     build(g){
       rect(g, 1, 14, 5, 1, '#');      // springa med en gömd knapp
       put(g, 5, 15, 'a');
@@ -1386,7 +1386,7 @@ const BOSS_FACE_TOP = -8;   // våg 1: ansiktets överkant (dubbel storlek, näs
 const FLOOR_Y = 16 * T;
 const BOSS_FILMS = {
   1: { scenes: ['throneHall', 'throneHall', 'giantGrumle', 'giantGrumle'], pages: [
-    'Bakom den sista dörren är det mörkt och iskallt. Axling och Gustling smyger in i en enorm tronsal.',
+    'Bakom den sista dörren var det mörkt och iskallt. Axling och Gustling smyger in i en enorm tronsal.',
     'Två röda ögon tänds i mörkret. De är lika stora som fönster.',
     'Det är Grumle! Hans jättelika ansikte fyller hela salen. – DET SISTA PAKETET ÄR MITT!',
     '– Ta dem, mina trollungar!'] },
@@ -1396,8 +1396,8 @@ const BOSS_FILMS = {
   3: { scenes: ['grumleGrows', 'santaArrives', 'santaArrives', 'santaArrives'], pages: [
     'Grumle blir ARG. Han växer och växer, tills hornen nästan skrapar i taket.',
     'Då hörs bjällror! Tomten kommer farande in i salen på sin släde.',
-    '– Kom ihåg Nissekastet, mina nissar! Tillsammans når ni hur högt som helst!',
-    '– Och Axling: din frost biter till och med på ett troll. Ingen jätte kan stampa med fastfrusna fötter!'] },
+    '– Kom ihåg NISSEKASTET, mina nissar! Tillsammans når ni hur högt som helst!',
+    '– Och Axling: din IS biter till och med på ett troll. Ingen jätte kan stampa med FASTFRUSNA fötter!'] },
 };
 function bossInit(){
   level.boss = { wave: 0, hearts: BOSS.HEARTS, freeze: 0, after: null, laugh: 0, shake: 0, filmSeen: {} };
@@ -3969,16 +3969,16 @@ const ABILITIES = [
   { day: 13, name: 'Nissemagi', key: 'nissarnas-julkalender-kraft-magi', pages: [
     'Tomten log när han såg hur fint Axling och Gustling hjälpte varandra. "Nu är ni redo för riktig nissemagi!"',
     'Axlings händer blev iskalla och gnistrade av frost. Gustlings händer blev varma som en brasa.',
-    'AXLING trycker UPP och trollar fram ett isblock framför sig. Man kan stå på det, och det flyter på vatten. Men det smälter efter en liten stund!',
-    'GUSTLING trycker UPP och skjuter en eldgnista. Den smälter is och istappar. Akta så att du inte smälter Axlings isblock!',
+    'AXLING trycker på IS och trollar fram ett isblock framför sig. Man kan stå på det, och det flyter på vatten. Men det smälter efter en liten stund!',
+    'GUSTLING trycker på ELD och skjuter en eldgnista. Den smälter is och istappar. Akta så att du inte smälter Axlings isblock!',
   ]},
   // Två delar: först Grumle och trollungarna (egen musik), sedan tomten som ger nissarna mer magi.
   // Ingen ny knapp (noButton: mobilen visar inte "Ny kraft"): hopp och gnista finns redan.
   { day: 19, name: 'Trollungarna', noButton: true, key: 'nissarnas-julkalender-kraft-troll',
     scenes: ['trolls', 'trolls', 'trolls', 'power', 'power', 'power'], pages: [
-    'Uppe i sin grotta var Grumle orolig. De två nissarna tog tillbaka det ena paketet efter det andra!',
+    'Uppe i sin grotta var Grumle ursinnig! De två nissarna tog tillbaka det ena paketet efter det andra!',
     '"Nu får det vara nog!" vrålade han. Han väckte sina busiga trollungar och skickade ut dem i snön.',
-    'Sedan byggde han elaka snögubbar med lila halsdukar. "Ingen nisse ska komma förbi dem!"',
+    'Sedan byggde han elaka snögubbar med lila halsdukar. "Ingen nisse kommer förbi dem!"',
     'Men tomten såg alltihop. "Var inte rädda, trollungarna kan bara knuffa er. Och nu ska ni få lite mer tomtemagi!"',
     'Nissarnas stövlar blev studsiga. HOPPA PÅ HUVUDET på en trollunge, så blir den yr och springer hem. Eller KASTA kompisen på den!',
     'Och Gustlings eldgnista blev hetare än någonsin. Bara den kan SMÄLTA Grumles elaka snögubbar!',
@@ -3988,15 +3988,15 @@ const ENDING_KEY = 'nissarnas-julkalender-slut';
 function flag(k){ try { return localStorage.getItem(k) === '1'; } catch (e) { return false; } }
 function setFlag(k, v){ try { if (v) localStorage.setItem(k, '1'); else localStorage.removeItem(k); } catch (e) {} }
 const OPENING_PAGES = [
-  'Det var natten före första december. Långt uppe i norr, i tomtens verkstad, lyste lyktorna varmt ut över snön.',
+  'Det var natten före första december. Långt uppe i norr, i tomtens verkstad, lyste lyktorna över snön.',
   'Hela året hade tomten och nissarna snickrat, sytt och slagit in. Nu låg 24 julklappar i en stor hög och väntade på julafton.',
   '– Ett paket för varje dag fram till jul! skrattade tomten. Nissarna Axling och Gustling hoppade och dansade av glädje.',
   'Men ute i mörkret tittade någon in genom det frostiga fönstret. Två röda ögon glödde mellan istapparna.',
   'Det var trollet Grumle. Han tyckte inte om skratt och mys, och allra minst tyckte han om julen. Ingen visste riktigt varför.',
   'När alla hade somnat smög han in i verkstaden, stoppade alla paketen i sin säck och sprang ut i natten!',
   'Axling och Gustling vaknade av dunsen och rusade ut. Där borta, i månskenet, sprang Grumle uppför berget med säcken på ryggen.',
-  'Högst upp ligger Trollberget. Där gömde Grumle paketen bakom 24 dörrar och låste dem med tunga kedjor.',
-  'Men trollkedjor är lömska: varje morgon lossnar bara en enda. En dörr om dagen, ända fram till julafton.',
+  'Högst upp ligger Trollberget. Där gömde Grumle paketen bakom tunga dörrar och låste dem med järnkedjor.',
+  '24 dörrar och 24 paket, ett per dag, ända fram till julafton.',
   'Axling och Gustling tittade ut över skogen mot berget. Det var långt dit, och vägen var full av is, snö och troll.',
   '– Vi hämtar tillbaka varenda en, sa Axling. – Ett paket varje dag, sa Gustling. Och så började deras äventyr!',
 ];
