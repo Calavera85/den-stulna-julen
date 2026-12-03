@@ -19,6 +19,7 @@ import struct
 import subprocess
 import sys
 import threading
+import time
 import webbrowser
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import unquote, urlparse
@@ -41,6 +42,33 @@ CHROME_PROFILE = os.path.expanduser("~/Library/Application Support/Den stulna ju
 CHROME_PROFILE_TEST = os.path.expanduser("~/Library/Application Support/Den stulna julen/Chrome test")
 TEST = "--test" in sys.argv
 TV = "--tv" in sys.argv
+# Macen räknar inte mobilernas knapptryck som användning och somnar annars mitt i spelet.
+# Den hålls vaken så länge någon spelar, och så här många sekunder efteråt.
+AWAKE_HOLD = 15 * 60
+last_active = time.monotonic()
+
+
+def mark_active():
+    global last_active
+    last_active = time.monotonic()
+
+
+def keep_awake():
+    """Håller Macen och skärmen vakna medan spelet används (caffeinate finns bara på Mac)."""
+    proc = None
+    while True:
+        active = time.monotonic() - last_active < AWAKE_HOLD
+        if active and (proc is None or proc.poll() is not None):
+            try:
+                # -w: släpper själv om servern stängs
+                proc = subprocess.Popen(["/usr/bin/caffeinate", "-d", "-i", "-w", str(os.getpid())])
+            except OSError:
+                return
+        elif not active and proc is not None:
+            proc.terminate()
+            proc.wait()
+            proc = None
+        time.sleep(5)
 
 
 def open_game(url):
@@ -136,6 +164,7 @@ class Handler(BaseHTTPRequestHandler):
         pass  # håll terminalen ren
 
     def do_GET(self):
+        mark_active()
         path = unquote(urlparse(self.path).path)
         if path == "/ws" and self.headers.get("Upgrade", "").lower() == "websocket":
             return self.websocket()
@@ -164,6 +193,7 @@ class Handler(BaseHTTPRequestHandler):
         length = int(self.headers.get("Content-Length", "0") or 0)
         body = self.rfile.read(length) if length else b""
         if path == "/input" and body:
+            mark_active()
             broadcast("game", body.decode("utf-8", "replace"))
         # svaret innehåller det senaste spelet sa till mobilerna (knapparnas utseende)
         reply = LAST_HUD.encode("utf-8")
@@ -202,6 +232,7 @@ class Handler(BaseHTTPRequestHandler):
                         sock.sendall(bytes([0x8A, len(data)]) + data)
                     continue
                 if op == 1 and role == "pad":
+                    mark_active()
                     broadcast("game", data.decode("utf-8", "replace"))
                 elif op == 1 and role == "game":
                     LAST_HUD = data.decode("utf-8", "replace")
@@ -259,6 +290,7 @@ def main():
         if server:
             TEST_PORT = server.server_address[1]
             server.daemon_threads = True
+            threading.Thread(target=keep_awake, daemon=True).start()
             print()
             print("  Den stulna julen var redan igång. Testversionen startades nu också.")
             print(f"  Tv:n:     http://{ip}:{PORT}")
@@ -281,6 +313,7 @@ def main():
     for srv in (server, test_server):
         srv.daemon_threads = True
     threading.Thread(target=test_server.serve_forever, daemon=True).start()
+    threading.Thread(target=keep_awake, daemon=True).start()
     game_url = f"http://localhost:{TEST_PORT}/?test" if TEST else f"http://localhost:{PORT}"
     print()
     print("  Den stulna julen är igång!" + ("  (TESTVERSION)" if TEST else ""))
